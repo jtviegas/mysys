@@ -117,4 +117,11 @@ if [ $? -ne 0 ] ; then
   curl -fsSL https://tailscale.com/install.sh | sh
 fi
 
+which claude-code >/dev/null 2>&1
+if [ $? -ne 0 ] ; then
+  info "[mysys_tools_linux] installing claude-code"
+  sudo snap install claude-code
+fi
+
+
 info "[mysys_tools_linux|out]"
