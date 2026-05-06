@@ -120,7 +120,8 @@ fi
 which claude-code >/dev/null 2>&1
 if [ $? -ne 0 ] ; then
   info "[mysys_tools_linux] installing claude-code"
-  sudo snap install claude-code
+  # Download and run the official install script
+  curl -fsSL https://claude.ai/install.sh | sh
 fi
 
 
