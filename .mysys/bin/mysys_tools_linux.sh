@@ -5,7 +5,7 @@
 shopt -s nullglob
 # -------------------------------
 this_folder="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
-if [ -z "$this_folder" ]; then
+if [ -z "$this_folder" ] ; then
   this_folder=$(dirname "$(readlink -f "$0")")
 fi
 mysys_folder=$(dirname "$this_folder")
@@ -121,7 +121,7 @@ which claude-code >/dev/null 2>&1
 if [ $? -ne 0 ] ; then
   info "[mysys_tools_linux] installing claude-code"
   # Download and run the official install script
-  curl -fsSL https://claude.ai/install.sh | sh
+  curl -fsSL https://claude.ai/install.sh | bash
 fi
 
 
