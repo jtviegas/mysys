@@ -1,0 +1,3 @@
+# GUI/desktop tooling only for interactive workstations (laptops).
+# Headless servers (role=server) skip this entirely.
+.mysys/bin/mysys_tools_workstation.sh

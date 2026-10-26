@@ -1,0 +1,5 @@
+# per-host overlays are gitignored (they may hold machine-specific config and
+# role caches). Keep only this README committed.
+*
+!.gitignore
+!README.md

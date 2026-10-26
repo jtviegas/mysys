@@ -1,0 +1,6 @@
+# per-machine overrides — never commit real host config (may contain the
+# machine's role cache and host-specific secrets/overlays)
+.roles.local.sh
+host/*
+!host/.gitignore
+!host/README.md

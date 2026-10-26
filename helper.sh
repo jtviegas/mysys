@@ -50,7 +50,9 @@ file_age_days() {
 export FILE_VARIABLES=${FILE_VARIABLES:-".variables"}
 export FILE_LOCAL_VARIABLES=${FILE_LOCAL_VARIABLES:-".local_variables"}
 export FILE_SECRETS=${FILE_SECRETS:-".secrets"}
-export INCLUDE_FILE=".bashutils"
+# bashutils is vendored into the repo (git subtree from tgedr/bashutils) and
+# ships inside the release tarball, so no runtime curl is needed anymore.
+export INCLUDE_FILE=".mysys/bashutils/bashutils"
 
 # -------------------------------
 # --- source variables files
@@ -79,14 +81,13 @@ else
 fi
 
 # ---------- include bashutils ----------
-# --- refresh file if older than 1 day
 bashutils="$this_folder/$INCLUDE_FILE"
-[ "$(file_age_days "$bashutils")" -gt 1 ] && \
-  curl -sf https://raw.githubusercontent.com/jtviegas/bashutils/master/.bashutils -o "${bashutils}.tmp" && \
-  mv "${bashutils}.tmp" "$bashutils"
-# --- source it
-# shellcheck disable=SC1090
-. "$bashutils"
+if [ -f "$bashutils" ]; then
+  # shellcheck disable=SC1090
+  . "$bashutils"
+else
+  warn "vendored bashutils not found at $bashutils - add it with: git subtree pull"
+fi
 
 # <=== HEADER SECTION END  <===
 
@@ -105,13 +106,22 @@ shlint(){
   # shellcheck disable=SC2164
   cd "$this_folder"
 
-  shellcheck helper.sh && shellcheck .mysys/bin/*
+  shellcheck helper.sh .mysys/bin/* .mysys/lib/*.sh
   result="$?"
   # shellcheck disable=SC2164
   cd "$_pwd"
   [ ! "$result" -eq "0" ] && err "[shlint|out] lint failed" && exit 1
 
   info "[shlint|out]"
+}
+
+bashutils_up(){
+  # refresh the vendored copy of tgedr/bashutils from upstream
+  info "[bashutils_up] pulling latest bashutils from tgedr/bashutils"
+  git subtree pull --prefix .mysys/bashutils https://github.com/tgedr/bashutils main --squash
+  result="$?"
+  [ ! "$result" -eq "0" ] && err "[bashutils_up|out] pull failed" && exit 1
+  info "[bashutils_up|out]"
 }
 
 release(){
@@ -136,6 +146,7 @@ usage() {
     options:
       - release:                  packages mysys into a tar for release purposes
       - shlint:                   lints the shell scripts
+      - bashutils_up              refresh vendored bashutils from tgedr/bashutils
       - get_latest_tag            retrieves the latest git tag from the repository
       - tag COMMIT_HASH           creates a git tag and pushes it to remote repository, version is defined in .variables file
 EOM
@@ -153,6 +164,9 @@ case "$1" in
     ;;
   release)
     release
+    ;;
+  bashutils_up)
+    bashutils_up
     ;;
   shlint)
     shlint

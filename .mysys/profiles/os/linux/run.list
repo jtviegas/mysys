@@ -1,0 +1,3 @@
+# repo-relative setup scripts executed by `mysys apply` on Linux (non-Pi), in order.
+# GUI/desktop tooling is role-specific (role/workstation/run.list), not here.
+.mysys/bin/mysys_tools_linux.sh

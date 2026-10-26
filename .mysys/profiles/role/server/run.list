@@ -1,0 +1,2 @@
+# Server-specific setup scripts (role=server). Empty by default — common box
+# provisioning is in os/linux. Add per-role or per-host tooling here.

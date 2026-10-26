@@ -1,0 +1,4 @@
+# shared symlinks
+# Format:  <source>|<dest>     creates `ln -sf <source> <dest>`
+# `dest` parent dirs are created as needed. A relative `source` is resolved
+# against the layer directory (so each layer can symlink its own files cleanly).

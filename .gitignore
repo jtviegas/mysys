@@ -2,3 +2,5 @@
 .local_variables
 .DS_Store
 .variables
+env/.generated_variables
+mysys.tar.bz2

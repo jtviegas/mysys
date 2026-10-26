@@ -64,14 +64,30 @@ update(){
     exit 1
   fi
 
+  # git-aware update: `mysys` can be deployed either as a release tarball
+  # (flat ~/.mysys) or as a git clone of this repo (config under ./.mysys).
+  local repo_root="$mysys_folder"
+  if [ ! -d "$repo_root/.git" ] && [ -d "$(dirname "$repo_root")/.git" ]; then
+    repo_root="$(dirname "$repo_root")"
+  fi
   cd "$mysys_folder" || exit 1
 
-  curl -L https://api.github.com/repos/jtviegas/mysys/releases/latest | grep "browser_download_url.*mysys\.tar\.bz2" | cut -d '"' -f 4 | wget -qi -
-  tar xjpvf $TAR_FILE
-   # shellcheck disable=SC2181
-  [ ! "$?" -eq "0" ] && err "[update] could not untar it" && cd "$_pwd" && return 1
-  rm $TAR_FILE*
+  if [ -d "$repo_root/.git" ]; then
+    info "[update] git clone detected - pulling latest"
+    cd "$repo_root" || exit 1
+    git pull --ff-only
+    # shellcheck disable=SC2181
+    [ ! "$?" -eq "0" ] && err "[update] git pull failed" && cd "$_pwd" && return 1
+  else
+    info "[update] not a git clone - updating via release tarball"
+    curl -L https://api.github.com/repos/jtviegas/mysys/releases/latest | grep "browser_download_url.*mysys\.tar\.bz2" | cut -d '"' -f 4 | wget -qi -
+    tar xjpvf $TAR_FILE
+     # shellcheck disable=SC2181
+    [ ! "$?" -eq "0" ] && err "[update] could not untar it" && cd "$_pwd" && return 1
+    rm $TAR_FILE*
+  fi
 
+  cd "$mysys_folder" || exit 1
   if [ -d "$CLAUDE_FOLDER" ] ; then
     info "[update] claude is here"
     [ ! -d "$CLAUDE_FOLDER/skills" ] && mkdir -p "$CLAUDE_FOLDER/skills"
@@ -103,6 +119,33 @@ ssh_default_key(){
   info "$msg"
 }
 
+apply(){
+  # delegate to the profile orchestrator, forwarding any args (role / --dry-run)
+  shift
+  bash "$this_folder/mysys_apply.sh" "$@"
+}
+
+doctor(){
+  info "[doctor|in]"
+  echo "  host:      ${HOSTNAME:-<unknown>}"
+  echo "  user:      ${USER:-<unknown>}"
+  echo "  os:        $(uname -srm 2>/dev/null) $(uname -a 2>/dev/null | grep -o 'rpt-rpi-v8' || true)"
+  echo "  shell:     $SHELL"
+  for c in git curl shellcheck brew apt-get systemctl; do
+    if command -v "$c" >/dev/null 2>&1; then
+      echo "  $c:        present ($(command -v "$c"))"
+    else
+      echo "  $c:        NOT FOUND"
+    fi
+  done
+  if [ -f "$mysys_folder/profiles/roles.sh" ]; then
+    echo "  profiles:  $mysys_folder/profiles (ok)"
+  else
+    echo "  profiles:  NOT FOUND (run 'mysys.sh update' first)"
+  fi
+  info "[doctor|out]"
+}
+
 # -------------------------------------
 usage(){
   echo -n "mysys version: "
@@ -113,7 +156,9 @@ usage(){
   $(basename "$0") { command }
 
     commands:
-      - update:                       updates 'mysys'
+      - update:                       updates 'mysys' (git pull, or release tarball fallback)
+      - apply [role] [--dry-run]      configure this system from the layered profiles
+      - doctor                        print environment diagnostics
       - ssh_default_key <EMAIL>       creates a default ssh key if none exists
 EOM
   exit 1
@@ -124,6 +169,12 @@ debug "1: $1 2: $2 3: $3 4: $4 5: $5 6: $6 7: $7 8: $8 9: $9"
 case "$1" in
   update)
     update
+    ;;
+  apply)
+    apply "$@"
+    ;;
+  doctor)
+    doctor
     ;;
   ssh_default_key)
     ssh_default_key "$2"

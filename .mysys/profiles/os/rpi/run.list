@@ -1,0 +1,2 @@
+# repo-relative setup scripts executed by `mysys apply` on Raspberry Pi, in order.
+.mysys/bin/mysys_tools_rpi.sh
