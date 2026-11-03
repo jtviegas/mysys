@@ -2,14 +2,9 @@
 # shellcheck disable=SC2181,SC1091,SC2034
 
 # -------------------------------
-this_folder="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
-if [ -z "$this_folder" ]; then
-  this_folder=$(dirname "$(readlink -f "$0")")
-fi
-mysys_folder=$(dirname "$this_folder")
-env_folder="$mysys_folder/env"
-# -------------------------------
-. "$this_folder/.include.sh"
+mysys_folder="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." >/dev/null 2>&1 && pwd)"
+# shellcheck disable=SC1090
+. "$mysys_folder/lib/common.sh"
 
 # ---------- CONSTANTS ----------
 

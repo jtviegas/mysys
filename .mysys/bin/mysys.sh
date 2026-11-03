@@ -4,6 +4,12 @@ this_folder="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 if [ -z "$this_folder" ]; then
   this_folder=$(dirname "$(readlink -f "$0")")
 fi
+# resolve symlinks so git-pull works when ~/.mysys points at a clone
+if command -v realpath >/dev/null 2>&1; then
+  this_folder="$(realpath "$this_folder")"
+elif command -v readlink >/dev/null 2>&1; then
+  this_folder="$(readlink -f "$this_folder")"
+fi
 mysys_folder=$(dirname "$this_folder")
 # shellcheck disable=SC2034
 env_folder="$mysys_folder/env"
