@@ -36,6 +36,25 @@ Then, in a **new shell**:
 > `apply` installs packages (needs `sudo`) and runs setup scripts, so it is an
 > explicit step — bootstrap never does it behind your back.
 
+### Bootstrap details
+
+The installer stems from the principle that changes to mysys config should be a **single command**, much like applying a new Git commit to an existing repo. A fresh system, in this philosophy, should simply "bootstrap" to get that very workflow.
+
+Bootstrap does all the work necessary to make `~/.mysys` refer to a working config:
+
+1. **Clone the repo** — downloads all the files to `~/mysys-src` (a GitHub checkout).
+2. **Set up `~/.mysys`** as a symlink to the *config* under the cloned repo, which is `~/mysys-src/.mysys`. This allows:
+   - All paths inside `~/.mysys` to resolve correctly relative to your working checkout
+   - If you later update mysys with `git pull` (or `mysys.sh update`), it will update the *repo* — not separate installation files
+   - If your system gets a new hostname, only one place needs to be changed (the repo, with its host overlays)
+3. **Set up sourcing in your shell profile** — adds `. ~/.mysys/_include` to your shell profile (the first available of: `.zprofile` `.zshrc` `.bash_profile` `.bashrc` `.profile`) so that each new shell will automatically load all environment variables (like `PATH`, `PYTHONPATH`, secret tokens, go path settings, etc.), aliases, and functions from your `~/.mysys` configuration.
+
+The `~/.mysys` is a symlink by design because it will allow `mysys.sh update` to correctly identify when it's running from a git worktree rather than a release artifect, and to gracefully use `git pull` instead of trying to download a broken release tarball.
+
+> ⚠️ It never runs `mysys apply` on its own — it only sets up the system to *install* config later via your explicit `mysys apply` call. This gives you full control over what changes are made, when and how.
+
+> 🌐 Note: If you already have a clone of the repo elsewhere, you can override the source with: `MYSYS_REPO_URL=... bash bootstrap.sh`
+
 ---
 
 ## Use case 1 — from scratch on a brand-new system
