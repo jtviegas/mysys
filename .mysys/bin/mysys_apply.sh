@@ -77,6 +77,7 @@ resolve_layers(){
 # --- manifest reconciliation --------------------------------------------------
 
 # merge_packages: fold each layer's `declare -A PACKAGES` into MERGED_PACKAGES
+# get each layer packages
 merge_packages(){
   declare -gA MERGED_PACKAGES=()
   local layer k
@@ -93,6 +94,7 @@ merge_packages(){
   done
 }
 
+# reconcile_packages: install packages from MERGED_PACKAGES if not already present
 reconcile_packages(){
   info "[reconcile_packages|in] (os=$OS)"
   [ "${#MERGED_PACKAGES[@]}" -gt 0 ] && [ "$DRY_RUN" -eq 0 ] && { 

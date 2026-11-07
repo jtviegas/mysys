@@ -176,13 +176,12 @@ No `helper.sh` needed — uses standard git CLI for updates and maintenance.
 bootstrap.sh           one-command installer (new systems)
 .mysys/
   _include             source this from your shell profile (self-locating)
-  lib/common.sh        shared boilerplate + vendored bashutils
+  lib/common.sh        shared boilerplate (logging, os detection, env loading)
   profiles/            the layered, declarative manifests
   bin/mysys.sh         the CLI
   bin/mysys_apply.sh   the apply orchestrator
   bin/mysys_tools_*.sh setup scripts (linux / rpi / workstation)
   env/                 per-host .variables, .secrets, and generated env
-  bashutils/           vendored dependency (git subtree from tgedr/bashutils)
 ```
 
 ## Notes

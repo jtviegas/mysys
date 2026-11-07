@@ -50,17 +50,6 @@ load_env_files(){
   done
 }
 
-# --- bashutils (vendored via git subtree from tgedr/bashutils) ----------------
-# The repo vendor's the generated `bashutils` include under .mysys/bashutils/ so
-# it ships inside the ~/.mysys release tarball with no runtime network. Refresh
-# it with:  helper.sh bashutils_up   (runs: git subtree pull)
-MYSYS_BASHUTILS="${MYSYS_ROOT}/bashutils/bashutils"
-export MYSYS_BASHUTILS
-if [ -f "$MYSYS_BASHUTILS" ]; then
-  # shellcheck disable=SC1090
-  . "$MYSYS_BASHUTILS"
-fi
-
 # --- os detection ------------------------------------------------------------
 # detect_os   prints one of: macos | rpi | linux | unknown
 # A Raspberry Pi OS is reported as "rpi" (not linux) because the RPi is the one
