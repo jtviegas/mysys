@@ -166,13 +166,7 @@ mysys.sh { command }
   ssh_default_key <EMAIL>      create a default ssh key if none exists
 ```
 
-`helper.sh` (dev / release tooling, run from the repo checkout):
-
-```
-./helper.sh shlint            shellcheck everything
-./helper.sh bashutils_up      refresh vendored bashutils (git subtree pull from tgedr/bashutils)
-./helper.sh release           build the mysys release tarball (used by CI)
-```
+No `helper.sh` needed — uses standard git CLI for updates and maintenance.
 
 ---
 
@@ -180,7 +174,6 @@ mysys.sh { command }
 
 ```
 bootstrap.sh           one-command installer (new systems)
-helper.sh              dev/release/shellcheck tooling
 .mysys/
   _include             source this from your shell profile (self-locating)
   lib/common.sh        shared boilerplate + vendored bashutils
