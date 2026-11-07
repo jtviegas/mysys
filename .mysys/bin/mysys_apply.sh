@@ -126,95 +126,287 @@ reconcile_packages(){
 }
 
 reconcile_symlinks(){
+  # entry log line, every reconcile_* function logs in/out for observability
   info "[reconcile_symlinks|in]"
+
+  # `layer` = the current profile dir (shared, os/<os>, role/<role>, host/<hostname>)
+  # `line` = a single raw line read from symlinks.list
+  # `src`  = source path of the symlink (what it points TO)
+  # `dst`  = destination path of the symlink (where the link is created)
   local layer line src dst
+
+  # loop over every layer directory passed in (most-general -> most-specific),
+  # in order. Later layers can add/override earlier ones because we link in order.
   for layer in "$@"; do
+
+    # if this layer has no `symlinks.list` manifest, skip it entirely.
+    # (shopt -s nullglob turned a missing '*.list' into no-match, but `-f` here
+    #  is the explicit guard: a layer without a symlinks file just contributes nothing.)
     [ -f "$layer/symlinks.list" ] || continue
-    while IFS= read -r line; do
+
+    # read the manifest file line by line. `IFS=` (empty) preserves leading/trailing
+    # whitespace, and `read -r` disables backslash escapes, so each line is read
+    # exactly as written (no word-splitting on spaces).
+    # The `|| [ -n "$line" ]` handles a final line with NO trailing newline:
+    # `read` returns non-zero (EOF) even when it captured data, which would
+    # otherwise silently drop that last line's content.
+    while IFS= read -r line || [ -n "$line" ]; do
+
+      # skip truly empty lines (blank entries in the file). `&& continue` keeps
+      # the loop body short and makes the intent obvious.
       [ -z "$line" ] && continue
-      case "$line" in \#*) continue ;; esac
+
+      # skip comment/header lines, i.e. anything whose first char is `#`.
+      # The `\#` is an escaped `#` inside the case pattern so it is treated as a
+      # literal character, not the start of a bash comment delimiter.
+      case "$line" in \#*) continue ;; esac # skip comments
+
+      # split the line on the first `|` (our manifest format: `<src>|<dst>`).
+      #   src  = everything BEFORE the first `|`  (the target the link points to)
+      #   dst  = everything AFTER  the first `|`  (where the link gets created)
       src="${line%%|*}"; dst="${line#*|}"
+
+      # if there was no `|` (so dst is empty), the line is malformed -> ignore it.
       [ -z "$dst" ] && continue
+
+      # resolve src against the layer dir when it is NOT an absolute path
+      # (doesn't start with `/`). So `myfile.conf|~/.config/x.conf` becomes
+      # `<layer>/myfile.conf`. Absolute src paths pass straight through unchanged.
       case "$src" in /*) : ;; *) src="$layer/$src" ;; esac
+
+      # log the link we are about to enforce, for transparency in the output.
       info "[reconcile_symlinks] link $dst -> $src"
+
+      # dry-run mode: only *report* the action, make zero changes to the system.
+      # This lets you review `mysys apply --dry-run` without touching anything.
       if [ "$DRY_RUN" -eq 1 ]; then
         info "[dry-run] would link $dst -> $src"
+
+      # normal (non dry-run) mode: actually create the symlink.
       else
+        # `ln -s` needs dst's parent dir to exist; create it if missing
+        # (`mkdir -p` is a no-op when the dir already exists) so the link
+        # can be placed even in a directory that does not exist yet.
         mkdir -p "$(dirname "$dst")"
+
+        # create (or replace) a SYMBOLIC link at `dst` pointing to `src`:
+        #   -n  : treat dst as a normal file, NOT a directory (avoids creating a
+        #         nested link like `dst/` -> then following it).
+        #   -f  : force, i.e. overwrite an existing file/dir/symlink at dst.
+        #         This makes reconciliation idempotent and self-healing: re-running
+        #         `apply` simply re-points dst to the current src.
+        #   || warn : if the link fails (permissions, missing src), log a warning
+        #         instead of aborting the whole run -- the script continues.
         ln -sfn "$src" "$dst" || warn "[reconcile_symlinks] ln failed: $dst"
       fi
+
+    # close the while loop, feeding it from the layer's symlinks.list file
     done < "$layer/symlinks.list"
   done
+
+  # exit log line, matching the in/out convention
   info "[reconcile_symlinks|out]"
 }
 
 reconcile_run(){
+  # entry log line, matching the in/out convention used by every reconcile_*
   info "[reconcile_run|in]"
+
+  # `layer`   = current profile dir (shared, os/<os>, role/<role>, host/<hostname>)
+  # `script`  = a repo-relative script path read from run.list
+  # `abspath` = `script` resolved to an absolute path rooted at MYSYS_ROOT
   local layer script abspath
+
+  # iterate over the layer dirs from most-general to most-specific, so scripts in
+  # later layers run after (and can build on) earlier ones.
   for layer in "$@"; do
+
+    # a layer that has no `run.list` manifest simply contributes nothing.
     [ -f "$layer/run.list" ] || continue
-    while IFS= read -r script; do
+
+    # read run.list line by line, verbatim (no whitespace splitting/escaping),
+    # so each line is exactly one script path (or a comment/blank).
+    # The `|| [ -n "$script" ]` handles a final line without a trailing newline
+    # (so it isn't silently dropped by `read` returning EOF).
+    while IFS= read -r script || [ -n "$script" ]; do
+
+      # skip blank lines.
       [ -z "$script" ] && continue
+
+      # skip comment/header lines (leading `#`). `\#` is an escaped `#` in the
+      # case pattern so it's a literal character, not a bash comment delimiter.
       case "$script" in \#*) continue ;; esac
+
+      # run.list paths are repo-relative (e.g. `.mysys/bin/mysys_tools_linux.sh`),
+      # so resolve them against MYSYS_ROOT to get an absolute, runnable script.
       abspath="$MYSYS_ROOT/$script"
+
+      # guard: if the resolved file does not exist (typo in manifest, or the
+      # script was renamed/removed), log a warning and skip it rather than let
+      # `bash` run a non-existent file and break the whole apply.
       if [ ! -f "$abspath" ]; then
         warn "[reconcile_run] script not found: $abspath"
         continue
       fi
+
+      # log which script we are about to execute, for transparency.
       info "[reconcile_run] running $abspath"
+
+      # dry-run mode: only report the script, DO NOT execute it, so the plan can
+      # be reviewed without side effects.
       if [ "$DRY_RUN" -eq 1 ]; then
         info "[dry-run] would run $abspath"
+
+      # normal mode: run the script in a fresh `bash` shell (its own process/
+      # environment). A script's non-zero exit (failure) is caught by `||` and
+      # logged as a warning -- it does NOT abort the remaining scripts, so one
+      # failing setup step never prevents the rest from being applied.
       else
         bash "$abspath" || warn "[reconcile_run] script exited non-zero: $abspath"
       fi
+
+    # feed the while loop from this layer's run.list file
     done < "$layer/run.list"
   done
+
+  # exit log line, matching the in/out convention
   info "[reconcile_run|out]"
 }
 
 reconcile_services(){
+  # Services only make sense on Linux (systemd). For any other OS (macos / rpi
+  # reports as its own os), skip the whole function: log why and return early.
+  # (rpi is systemd-based too, but its services are handled by os/rpi manifests
+  #  only if defined; here we gate purely on the detected 'linux' os value.)
   [ "$OS" = "linux" ] || { debug "[reconcile_services] only on linux (os=$OS) - skip"; return; }
+
+  # entry log line, matching the in/out convention
   info "[reconcile_services|in]"
+
+  # `layer` = current profile dir (shared, os/<os>, role/<role>, host/<hostname>)
+  # `svc`   = a systemd unit name read from services.list
   local layer svc
+
+  # iterate over the layer dirs, most-general -> most-specific, so later layers
+  # can add services on top of earlier ones.
   for layer in "$@"; do
+
+    # a layer without a `services.list` manifest contributes nothing.
     [ -f "$layer/services.list" ] || continue
-    while IFS= read -r svc; do
+
+    # read the manifest line by line, verbatim (no whitespace splitting/escaping).
+    # The `|| [ -n "$svc" ]` handles a final line without a trailing newline
+    # (so it isn't silently dropped by `read` returning EOF).
+    while IFS= read -r svc || [ -n "$svc" ]; do
+
+      # skip blank lines.
       [ -z "$svc" ] && continue
+
+      # skip comment/header lines (leading `#`). `\#` is an escaped `#` in the
+      # case pattern, treated as a literal char, not a bash comment delimiter.
       case "$svc" in \#*) continue ;; esac
+
+      # log each service we are about to enable/start, for transparency.
       info "[reconcile_services] enable+start $svc"
+
+      # dry-run mode: report only, make NO systemctl calls.
       if [ "$DRY_RUN" -eq 1 ]; then
         info "[dry-run] would systemctl enable --now $svc"
+
+      # normal mode: actually enable + start the service.
+      #
+      # Chain of fallbacks, tried in order; `||` short-circuits as soon as one
+      # succeeds, and `>/dev/null 2>&1` keeps systemctl output out of the log:
+      #   1. `enable --now`  – enable the unit AND start it in one call.
+      #   2. plain `enable`  – fallback: `enable --now` can fail when the unit has
+      #      no [Install] section (nothing to enable); plain enable just creates
+      #      the symlink and is more lenient.
+      #   3. `warn`          – if both attempts fail, log a warning and continue;
+      #      a broken/missing unit never aborts the rest of the apply run.
       else
         sudo systemctl enable --now "$svc" >/dev/null 2>&1 \
           || sudo systemctl enable "$svc" >/dev/null 2>&1 \
           || warn "[reconcile_services] failed to enable: $svc"
       fi
+
+    # feed the while loop from this layer's services.list file
     done < "$layer/services.list"
   done
+
+  # exit log line, matching the in/out convention
   info "[reconcile_services|out]"
 }
 
+# Reconcile environment variables from all layers and write the merged result to the generated file.
+# generated file path: $MYSYS_ROOT/env/.generated_variables
 reconcile_env(){
+  # entry log line, matching the in/out convention
   info "[reconcile_env|in]"
+
+  # `layer` = current profile dir (shared, os/<os>, role/<role>, host/<hostname>)
+  # `line`  = one raw line read from a layer's env.sh
+  # `k`     = the captured variable NAME (regex group 1)
+  # `v`     = the captured variable VALUE (regex group 2)
+  # `gen`   = path of the generated output file that the merged env is written to
   local layer line k v gen
+
+  # the file where all layers' env vars are merged and rendered. It is sourced
+  # by the shell include (~/.mysys/_include), so these exports reach every shell.
   gen="$MYSYS_ROOT/env/.generated_variables"
+
+  # `E` is an associative array mapping variable NAME -> VALUE. Using a map with
+  # overwrite semantics is exactly how the "merge, last wins" behaviour works: a
+  # later layer that defines the same variable simply overwrites the earlier one,
+  # and `E[${!E[@]}]` spans every unique variable across ALL layers.
   declare -A E
+
+  # iterate over the layer dirs, most-general -> most-specific.
   for layer in "$@"; do
+
+    # a layer without an env.sh contributes nothing.
     [ -f "$layer/env.sh" ] || continue
-    while IFS= read -r line; do
+
+    # read env.sh line by line, verbatim. The `|| [ -n "$line" ]` also handles a
+    # final line with no trailing newline (so its export isn't silently dropped).
+    while IFS= read -r line || [ -n "$line" ]; do
+
+      # only match lines of the form: `export NAME=value` (optionally indented).
+      #   - `[[:space:]]*`      : optional leading spaces/tabs
+      #   - `export`            : the literal keyword
+      #   - `[[:space:]]+`      : one or more spaces/tabs after `export`
+      #   - `([A-Za-z_][A-Za-z0-9_]*)` : CAPTURE (1) the variable name
+      #   - `=`                 : literal equals
+      #   - `(.*)`              : CAPTURE (2) everything after `=` to end-of-line
+      #     (the value; greedy, so values containing `=`, spaces, etc. are kept whole)
+      # The match result is stored in the magic array ${BASH_REMATCH[@]}:
+      #   BASH_REMATCH[1] = the captured name,  BASH_REMATCH[2] = the captured value.
       if [[ "$line" =~ ^[[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
         k="${BASH_REMATCH[1]}"; v="${BASH_REMATCH[2]}"
+
+        # store (or overwrite) the variable in the merged map. Non-matching lines
+        # (e.g. unrelated text) are simply ignored by the `if` condition.
         E["$k"]="$v"
       fi
     done < "$layer/env.sh"
   done
+
+  # dry-run mode: do not write any file; just report what would be written,
+  # listing each merged variable so the plan can be reviewed safely.
   if [ "$DRY_RUN" -eq 1 ]; then
     info "[dry-run] would write $gen"
     local kk
+    # iterate over the merged keys in sorted order for deterministic, readable output
     for kk in $(printf '%s\n' "${!E[@]}" | sort); do
       info "[dry-run]   export $kk=${E[$kk]}"
     done
+
+  # normal mode: actually render and write the generated variables file.
   else
+    # a brace group `{ ... }` collects stdout into one place; `> "$gen"`
+    # redirects the whole block to (overwrite) the generated file. We emit:
+    #   1. a header warning it is generated (do not hand-edit),
+    #   2. a comment recording what it was merged from,
+    #   3. one `export KEY=value` line per merged variable, keys sorted.
     {
       echo "# generated by mysys apply - do not edit manually"
       echo "# merged from: profiles/{shared,os/<$OS>,role/<$ROLE>,host/<$HOST> }/env.sh (last wins, override in your host dir)"
