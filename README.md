@@ -211,3 +211,50 @@ bootstrap.sh           one-command installer (new systems)
 - **Secrets in the repo.** The repo intentionally tracks no secrets. The host
   overlay is gitignored for the same reason.
 - **License.** Public domain (Unlicense).
+## How it works (a system in detail)
+
+When a system is configured with `mysys apply`, the process follows this flow:
+
+### 1. Environment Loading
+All environment variables are sourced from the layered configuration files in this order:
+- **`~/.mysys/env/.local_variables`** (gitignored, local system)
+- **`~/.mysys/env/.variables`** (gitignored, local system)
+- **`~/.mysys/env/.secrets`** (gitignored, local system)
+- **`~/.mysys/profiles/shared/env.sh`**
+- **`~/.mysys/profiles/os/<os>/env.sh`**
+- **`~/.mysys/profiles/role/<role>/env.sh`**
+- **`~/.mysys/profiles/host/<hostname>/env.sh`**
+- **`~/.mysys/profiles/host/<hostname>/.secrets`** (if present)
+- **`~/.mysys/profiles/host/<hostname>/.local_variables`** (if present)
+- **`~/.mysys/profiles/host/<hostname>/.variables`** (if present)
+
+The final generated `~/.mysys/env/.generated_variables` is sourced by the shell include to set all environment variables.
+
+### 2. Package Installation
+Packages are installed by OS-specific tooling based on manifests in layers:
+- **`~/.mysys/profiles/shared/packages.sh`**
+- **`~/.mysys/profiles/os/<os>/packages.sh`**
+- **`~/.mysys/profiles/role/<role>/packages.sh`**  
+- **`~/.mysys/profiles/host/<hostname>/packages.sh`**
+
+Each manifest declares packages to install if their probe command is not already found.
+
+### 3. Tool Installation and Configuration
+Setup scripts run in this order:
+- **`~/.mysys/profiles/os/<os>/run.list`**
+- **`~/.mysys/profiles/role/<role>/run.list`**
+- **`~/.mysys/profiles/host/<hostname>/run.list`**
+
+### 4. Symlink Creation
+Symbolic links are created from:
+- **`~/.mysys/profiles/shared/symlinks.list`**
+- **`~/.mysys/profiles/os/<os>/symlinks.list`**
+- **`~/.mysys/profiles/role/<role>/symlinks.list`**
+- **`~/.mysys/profiles/host/<hostname>/symlinks.list`**
+
+### 5. Service Management
+Systemd units are enabled and started on Linux:
+- **`~/.mysys/profiles/os/<os>/services.list`**
+- **`~/.mysys/profiles/role/<role>/services.list`**
+- **`~/.mysys/profiles/host/<hostname>/services.list`**
+

@@ -34,3 +34,18 @@ Edit `roles.sh` (committed) to map hostnames to roles, or set a per-machine
 override in `profiles/.roles.local.sh` (gitignored). A role passed to
 `mysys apply <role>` wins over both. The role for the current host is cached in
 `host/<hostname>/role` after the first apply so a plain `mysys apply` repeats it.
+
+## Host overlays (gitignored)
+
+The `host/<hostname>/` layer is gitignored and can contain any or all of:
+
+| file             | purpose                                               |
+|------------------|-------------------------------------------------------|
+| `env.sh`         | `export X=...` lines (host-specific env vars)         |
+| `.local_variables` | `VAR=value` lines for local config (gitignored)      |
+| `.secrets`       | `export SECRET=...` lines for secret tokens (gitignored) |
+| `role`           | overrides the role resolved from `roles.sh`           |
+| `packages.sh`    | extra packages only for this host                     |
+| `symlinks.list`  | extra symlinks only for this host                     |
+| `run.list`       | extra setup scripts only for this host                |
+| `services.list`  | extra systemd units only for this host                |
