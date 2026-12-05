@@ -1,6 +1,4 @@
-# per-machine overrides — never commit real host config (may contain the
-# machine's role cache and host-specific secrets/overlays)
+# per-machine overrides — host/<hostname>/ is now tracked (encrypted secrets
+# make it safe to commit). Keep .roles.local.sh gitignored (machine-specific
+# role overrides that shouldn't be shared across machines).
 .roles.local.sh
-host/*
-!host/.gitignore
-!host/README.md
