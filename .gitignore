@@ -1,4 +1,3 @@
-.secrets
 .DS_Store
 .mysys/env/.generated_variables
 .mysys/env/.generated_secrets
