@@ -123,30 +123,6 @@ reconcile_packages(){
       sudo apt-get install -y "$app" || warn "[reconcile_packages] apt install failed: $app"
     fi
   done
-  # --- special installers (curl | sh scripts, like pi) ---
-  local name probe
-  if [ "${#SPECIAL_INSTALLERS[@]}" -gt 0 ]; then
-    for name in "${!SPECIAL_INSTALLERS[@]}"; do
-      probe="${SPECIAL_INSTALLERS[$name]}"
-      if eval "$probe" >/dev/null 2>&1; then
-        debug "[reconcile_packages] $name already installed (probe=$probe) - skip"
-        continue
-      fi
-      info "[reconcile_packages] installing $name via curl | sh"
-      if [ "$DRY_RUN" -eq 1 ]; then
-        info "[dry-run] would install: $name (curl -fsSL https://pi.dev/install.sh | sh)"
-        continue
-      fi
-      case "$name" in
-        pi)
-          curl -fsSL https://pi.dev/install.sh | sh || warn "[reconcile_packages] pi install failed"
-          ;;
-        *)
-          warn "[reconcile_packages] unknown special installer: $name"
-          ;;
-      esac
-    done
-  fi
   info "[reconcile_packages|out]"
 }
 

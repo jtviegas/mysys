@@ -46,6 +46,7 @@ apt_if_missing "gcc" "gcc"
 apt_if_missing "xclip" "xclip"
 url_if_missing "uv" "uv" "https://astral.sh/uv/install.sh"
 url_if_missing "hf" "hf" "https://hf.co/cli/install.sh"
+url_if_missing "pi" "pi" "https://pi.dev/install.sh"
 
 # docker (via official apt repo) — present on both servers and workstations
 if ! command -v docker >/dev/null 2>&1; then
