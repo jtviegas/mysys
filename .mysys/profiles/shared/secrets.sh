@@ -12,4 +12,104 @@ LBeOzbILyukGxphHxF5Qjc4Ku8i19CXd3xvch7Nk/h6wPgesfsOatvldQO1S7MoW
 W2eRSh8JDr0P+FR08UqJMnQBGuTTVdQdQ9qhzKyuxld+I6E2iII41/B/O4IHy2lZ
 23RCNBFh/I3irLU4ALU1hjI74MQ5DYKlhaaOXr+Kw0Q
 --- lREJe1goQpo3qoMIKFODA195EwAR4PRFn4izeqpZD4Y
-¿—ûNOñ—‘>…ƒ§ðüRfÈÝCˆ%öFî¥?›¾í»”tx‚?ÓXŸ)4ª©jB2¥ªÛŠwÐ)l¾ÿhŒ7 ¨¾¼%œžG$¾á£G)*Ê´oÒ’Ž›]M„žQÌ\Qëîu‘½Ëýïéëu„Cf*Ö«–2œûxÒnÊÃj}ÿ(‰Z M‘¸ñë'
+ï¿½ï¿½ï¿½NOï¿½>ï¿½ï¿½ï¿½ï¿½ï¿½Rï¿½fï¿½ï¿½Cï¿½%ï¿½Fï¿½ï¿½?ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½txï¿½?ï¿½Xï¿½)4ï¿½ï¿½jB2ï¿½ï¿½ÛŠwï¿½)lï¿½ï¿½hï¿½7 ï¿½ï¿½ï¿½%ï¿½ï¿½G$ï¿½ï¿½G)*Ê´oÒ’ï¿½ï¿½]Mï¿½ï¿½Qï¿½\Qï¿½ï¿½uï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½uï¿½Cf*Ö«ï¿½2ï¿½ï¿½xï¿½nï¿½ï¿½j}ï¿½(ï¿½Zï¿½Mï¿½ï¿½ï¿½ï¿½'
+export COLLECTOR_TOKEN='age-encryption.org/v1
+-> ssh-rsa znaA2A
+mdsiHXQ9Ag3kvR5w4BlE9O1tapMQcQMR8x+suRDY5EpUn0L+qCyar1Rz/82mjZP4
+YTmjqLT2NKcJPdhfMcTI5ClYoAfd8lElDStxudVW3X4OfgBlYIo9uN3tnBTBjc5g
+YxOgogRxib5K1+txXWckxeLUpEoIrWPyE7y4C3A4HVdtCxTMzfRPzajd8+0uyZO9
+ywn7RCQasJYg43fZKJCB7K9lYCIFVBK6NHTiNL5rTksAqQNNDkB1N8fFvWJBwly7
+Vf6/s2b9ekP0NSyFItRwbtE+lxbN88nbEPDyTqbJ+UvNuhK+6cIQBoMw6mq5fXFx
+td2SY7v0dxNB8pO2YJHO+4J42l+cyJOz0RefxuoXiwSD+XlOVtCJGZ5dd0wNjqdR
+6/hXuZgVAtp7KBtm/KEaPQHF5XjSAkbkIvpIrdrnLlARMY1Ay00dupL2x9ul39hm
+qVKXDTbmIT8qzM7ZfTQtEsWcuya8tjAssuYpbWAcUE5Omh812C6S6DCxSbKUtk8I
+4EEN4zJnX38qYCTV6Y9Q5c0kOgl+sCQ9slboiyC7Jh/9gI3to2In/HyIhXjjJa3b
+3SZgX2aANY3Qis92J5g7Uesv+6UKlKPoe37D/ofi+3VUq8Hj3QpLpsfw63xkW3nA
+oQpRSamFTywjdfwhOWSFy5fYTM4LcgDEPKvr+lo+aVo
+--- dsgKUeJZug2XfwxIwpUQ+oGkmBH+US8nJ+gisjRGtC8
+QGPï¿½sï¿½Gï¿½Llï¿½ï¿½ï¿½l-+Ò§ï¿½.ï¿½ï¿½Bï¿½ï¿½ï¿½Dgï¿½ï¿½ï¿½ï¿½1ï¿½ï¿½/dï¿½ï¿½7ï¿½ï¿½ï¿½xï¿½uï¿½ï¿½Ñ°ï¿½sï¿½A 4ï¿½ï¿½4ï¿½ï¿½ï¿½5ï¿½ï¿½ï¿½8k=ï¿½ï¿½ï¿½ï¿½ ï¿½uY|{3p'
+export HF_TOKEN='age-encryption.org/v1
+-> ssh-rsa znaA2A
+bYN4BD0Wm23vqp4Wt2NqQZC1ZvsYlkMextvvcy9k/R0eU7loWZbBiX0zmoKjnVYz
+9i1oOwmavZ7mJkOxhN7m2G1WZDf8bG6oxyEY2MOANsyzhliGpL62xUxhPiQoTOyY
+I71tAPevMpW5mf39o8iT5XBhtMrxZ51wGIsve5AQ0uLDETj5Iy4E0QnC4jJMgxbQ
+Nsz3+Gb2NWolHEQEWZcPhT8q3KdpLu0LL9qYEc//kCtoysdabdVoNtZke3Ni/Kfh
+4ZnJY7j0soYopwmd6+NiALF7zY7GTMMIAdlW2vS3jUjNjTNEDiPRta/1nnwZw4tI
+yjHqktp7GkWXLPq6SmftI8fFL4aBaSxXm0mtpsN0xvwviiGRkRCtCpLLbHhVGqpQ
+iRC6LKhJFrTVoiEd4+Ql3qUWV6XnxNmf7+1iQ9qEY0Jr3rC+73WsON0a0GbVs1d7
+RMZ+A+eLIRp3ZF+isi7un/uNN7drWqoO01wfjpD9X7HsBQLNAi19Gq6HUgkCr3Ib
+JIXfKXr8YODr8vycVx0+T39xXjyGh8ATLgIH4Gx1PICr7tis6Sehxz5GKHq28zHO
+5LGDGiI46jlzq3ukjR5NjaRLsxRZCVCQgWqaoPzrS+qnVtPDE5P+cRmP4ow5mHF6
+mpWGY7FAUHt0sH3BQw0F8yH6awwwzhyotp95lCu7Zns
+--- xyvGBB+gX8YUmDH+QAQFKWMLL6w2Rb6jXDOWNrlYXxk
+
+Hï¿½iï¿½ï¿½6ï¿½\npWuï¿½ï¿½Ì…Ï¨ï¿½ÛŸï¿½lï¿½ï¿½Vï¿½kaï¿½ï¿½ï¿½Õ¿ï¿½9ï¿½5ï¿½:ï¿½ï¿½ï¿½3ï¿½sï¿½ï¿½ï¿½Qï¿½6ï¿½ï¿½ï¿½kï¿½*,	'
+export OLLAMA_API_KEY='age-encryption.org/v1
+-> ssh-rsa znaA2A
+pJVBfCaAIvfVI8PUePfWs7pePKTL57qrFa2uDi+ZBD3daJStHh6AdcTQdXNhGBbi
+uzYUKaKck4aAjzn+Gnz3G89kNewWcD8pBxXpxQBdWsq66tY9n3h2uueXyYG53iFI
+U0qt8q2TQYHvsa99GI7gMs/3gTvhgYOHHdZt6/ftjn96UDXaBiwk3hOrUyQyOqW3
+eNv9TVKUzMXMZ6NTaly+MUCIXtFSSWT6SLPUD/x7xws6lN5/v8eXdbIyDwnBGR6g
+Km2EE0LXxr8sL8MnMwsqx5DgC8FoPK3XTnyPtwvKkNp54HYvVKMEzLD1gvjvDS44
+g4lKTSYbNIXFKp7DdpZLlu2xMxBN7svbn2TiUs33fthWGmFETRKXQHhYjyDTL30L
+evfyZ+9rvbi1295b3Hg06o5u2f6WmgzsWyQCYgHjkKKXlk8hSJIgxP5Vnp8jI4sK
+6liuwXY2lMT7+cgl/cveHgjL1+F+C35UmY2R7ubAwsa7Ydx7NtbeAJTA3YaUilZi
+8sadvrjdS+YCjXwN6M1WOJT1RwL3Vkp6qPiC4JVogkHj/o8SnAW3WXnHI8/U1pYZ
+TTs139uIGHW+RPR+6OnXz5jt07KlRIZ9EKFnEPXIWr5esYkJhKwM+tYjhszgIKlW
+MqHwGiC56IH8zMQm8hodjGWmTOfz6NZBpcR2sBqScVs
+--- bCb3IpD1vX/5JjYLAl43Cx/Z6p8cT6x6cKoWtHx1RH8
+ï¿½ï¿½;Zï¿½ï¿½#{ï¿½ï¿½ï¿½_ï¿½ï¿½sP
+)Bï¿½ï¿½ï¿½o/ï¿½&ï¿½+=ï¿½$ï¿½ï¿½ï¿½F+p$Ì«,Nï¿½ï¿½ï¿½ï¿½ `ï¿½ d)ï¿½E'w0ï¿½Ë²$Aï¿½ï¿½ï¿½ï¿½!ï¿½ï¿½rPï¿½ï¿½ï¿½)ï¿½v'
+
+
+
+export SAFETY_KEY='age-encryption.org/v1
+-> ssh-rsa znaA2A
+pvx3TPy9CPAk8zJ9XLHmfYwjd/HInB0IlX+WZmydIkvUjGVCNflGs2wwHG+bpRa0
+t9rPx+dqiB5FdddLvp2wNaBlk6kHzZvk7cmkR4Q2he16SjNLm6C4zik1nb+f2uVE
+BbekBj9rnZWkq2XVIKP0wwCDtrR3knKToPHZSw0YADxwurwDUweu786+1j8oq7Uq
+3TCu0t3+Y86VjPuc71kYc0DKE9qFbEz9btXtOGsZxyHmvsznFu9uutLGPCh2Ni5x
+MVYyJf4dXxsdlxcHCmFHtoJdL1pW4DzbEaNX7pm9wKUD3c/1IEC7RoRkQhkuAL69
+AMI9haARdERS7FyMcyGg2Lgd9yTJb/SKwu+TiOld3GDum7sWNMBFcIoHaWlRZkF0
+0ogh+ewZKle/9XC2dYn26e8YYijV7hO4s1ILJLby76cdlou4U5AxNfHlR6x0bUfC
+5/Na9P9qA1fuJfScY05h+LYuEGwah5hjRPKJvxIDL83mH+C0vLJH7O034UG/v/Ov
+tjR9b8Vbx/lsTz7/15KfMkuMxuhS5hjhY+t/pAOaUEjhTbb9golgpZfC4TN15hyZ
++iUFIvSGV1JDjfq5LTc7xbnOi37Roa8BFn/yAWUK4jLABQKRML94OOtDMxRiDTZw
+/RfB7F3cc/+IqaSGzP4YOWnonu4WbtAI7YT4MeXALN0
+--- oS3ZsVXhG9sU6rYvS/IXffwdcmYde+POe2066hfQ6Ho
+ï¿½pï¿½>ï¿½-ï¿½ï¿½<dï¿½QCï¿½ï¿½]8ï¿½}>ï¿½ï¿½9ï¿½$Kï¿½
+Jï¿½lï¿½Rï¿½_?tEï¿½ï¿½ï¿½I+ï¿½ï¿½8ï¿½dsï¿½1ï¿½qï¿½ynï¿½[ï¿½{'
+
+export PYPI_TOKEN='age-encryption.org/v1
+-> ssh-rsa znaA2A
+PQwzdv5xXnXIuYcCPobJQ1KvKRbeZwOKcnntAh1FvPsfDpzZfhkyUjd1WynZkNjn
+EZy448R75gp6IHE7tpmdbBF1h/KPXmyO7DK7Cgo9Du5pVdbQtKeFpn5gMuaT7bFq
+wklAfk8RFWPZfukSTH+jqdaFVC9VDYv/5LqYlB7D+Vei+UH8oN8yTuYi06LJwOOI
++IOlSEE2krVnpdXxUX5Hf3r6mP3Zmh2KqNI76DovNQnJnuzH/Qwum+KgYjAnWr8j
+rd0IdywhN9lDK+OTEeetEMhxVUbg7t8+TT1hpQ/3YLSEnl+Zki1buPzAWUq/whN7
+xoBpVvpusrMRWkEMFjnMi9SEuyQBXU/noNvIflqxCg64mdl7ilfF/JPlPKDYNBgH
+EvQYjbWz3ickxRhelWMtqLY72ttkvg20WhIyNBLpikJZqJz0+O4rJak9NWush/ja
+XQ4Tkw/iovoaLK4ba8INZfbYZvPnuMapwYe1zFChHd/7d/bP9Uvdu5VZ8UCVjB/u
+utrElLe0sm1uJgZ4B+kwJQqM1xfXhZgj6Y0RrPA2EcM/Kllfv4szT4+z2Z5EDbg+
+8qTvVJr+mjooZs5Ol4RqqKmKGjOA9sU1gAdZ8pBVaY9rYznTu4IaSXa/DC0F/FFv
+NXuZcv4s12Za7S90jpWfGLhAoxEnG/+d1dgZMV1v1G8
+--- CvgVO21JvmpEKihoEdjoOJgwQ+jxIqcMHaV/uyJMd4I
+'ï¿½ï¿½	ï¿½0ï¿½ï¿½Z.`1ï¿½ï¿½ï¿½5mÏ³TÌ,ï¿½I&2ï¿½_+ Æ³>Sï¿½ï¿½J+ï¿½ï¿½ï¿½ï¿½pCï¿½ï¿½)<ï¿½]ï¿½ï¿½UZï¿½ï¿½ï¿½d8<?hGï¿½bBkMIï¿½ï¿½0ï¿½mï¿½ï¿½ï¿½fCï¿½Wï¿½yï¿½ï¿½ï¿½ï¿½tï¿½Eï¿½-4ï¿½ï¿½ï¿½
+ï¿½ï¿½.ï¿½ï¿½bï¿½Vï¿½ï¿½ï¿½ï¿½v-[ï¿½ï¿½cï¿½é¾€'ï¿½iï¿½.ï¿½ï¿½ï¿½ï¿½xï¿½ï¿½W#|;ï¿½zï¿½ï¿½ï¿½"ï¿½Wï¿½4ï¿½.Mgï¿½ï¿½_ï¿½ï¿½ï¿½ï¿½6ï¿½ï¿½È›ï¿½ï¿½wï¿½Mï¿½Uï¿½Z!ï¿½"ï¿½ï¿½ï¿½ï¿½ï¿½Q(hï¿½ï¿½ï¿½ 'ï¿½ï¿½'
+
+export OPENROUTER_API_KEY='age-encryption.org/v1
+-> ssh-rsa znaA2A
+ko3f9LcS+7dbfJaLYhYO5t3ohBXoLmS4YrPWlM2qPp1a9e6UN1LRmIG5ug6xVWFb
+VoyXv2lYxKzuMrE6K+AaIaDq5e4ijYzWB/n/JjBI77Zp2RAh6Rj9BdS1XYVBZEtM
+L2brCOfbgRocqWyOr6hO9eWTK7CU7U5VxVGktjT4YYKU1v0QM6KTnKKaKgRh4GY4
+oDihqkZjj7TzIm3FHxx8ufFG08wR44ahCt2IH9vRfCL08hIGoI1HNON/s8axIoTQ
+vXSMJM/uGEN3JssvmpLaG8PV+wCPmmEjAeElUAyA7Yhfi8pc1tcdZJ/XFLq/9RNJ
+9QX80DRbn923rTS1g2SOtLutBw9/9a99V3Q8Bom1tQCpICrNP83VaW+/KURpmqB4
+O4SyPEAW/xsM0b09OQJRFhb78LippiaTVakfRDV7m0Ao1Jm9yiCgq8qrjOfwuZ3q
+J0ml/aIgXHE3Y1m0W30My//Jrq4tpkxILpU5ecEjGrmn58pjDkhKxOZPtnvDM4+D
+Nwo4ki4qDsUAdN9zx1PwZXmDmHfH58vzlhRYvESV/bvRwbW/KL/MDK4uOs8hKBBL
+4nQevplfwGV90VIvFCwC4ulfb/jJfq2GLCzvM6PhCTEzkD1bdi6P5QzrFTjpTSAD
+uCT09d1CI8VpOlNJpyramacItzh115BPUJ99SFtaFXo
+--- cDCiAnPv7zgF+2MQxjcuLm0pLrx2u7CLUtEeW18On1U
+zpï¿½3ï¿½mÐ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Cï¿½-ï¿½}ï¿½1Pï¿½;Mï¿½_ï¿½ï¿½'ï¿½Zï¿½+hï¿½wï¿½ï¿½ï¿½320@ï¿½^ï¿½ï¿½ï¿½`)ï¿½lCï¿½ï¿½ï¿½7 Ñ¾7ç¢°ï¿½|ï¿½#\ï¿½ï¿½1Gï¿½ï¿½ï¿½ï¿½ï¿½\> -ï¿½@.B'
+
