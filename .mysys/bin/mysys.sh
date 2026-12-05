@@ -220,6 +220,8 @@ usage(){
       - apply [role] [--dry-run]      configure this system from the layered profiles
       - doctor                        print environment diagnostics
       - ssh_default_key <EMAIL>       creates a default ssh key if none exists
+      - secret add NAME VALUE [FILE]  encrypt a secret and append to secrets.sh
+      - secret decrypt [FILE]         show decrypted values from .generated_secrets
 EOM
   exit 1
 }
