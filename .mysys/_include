@@ -23,17 +23,8 @@ export MYSYS_BIN="${MYSYS_PATH}/bin"
 export MYSYS_ENV="${MYSYS_PATH}/env"
 export PATH="${MYSYS_BIN}:${PATH}"
 
-# --- variables, generated env (from `mysys apply`), then secrets -------------
-# The env files are gitignored so they may not exist on a fresh clone; create
-# (or load) each one fail-safe.
-for _ef in "$MYSYS_ENV/.local_variables" "$MYSYS_ENV/.variables" "$MYSYS_ENV/.secrets"; do
-  if [ -f "$_ef" ]; then
-    # shellcheck disable=SC1090
-    . "$_ef"
-  else
-    touch "$_ef"
-  fi
-done
+# --- variables from profiles (from `mysys apply`) ---------------------------------
+# All env vars come from profiles/*/env.sh merged into .generated_variables
 [ -f "$MYSYS_ENV/.generated_variables" ] && . "$MYSYS_ENV/.generated_variables"
 # generated secrets (from `mysys apply`): values are age ciphertext; decrypt them
 # here with the local private key so real tokens reach the shell.

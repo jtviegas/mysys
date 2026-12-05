@@ -1,7 +1,5 @@
 .secrets
-.local_variables
 .DS_Store
-.variables
 .mysys/env/.generated_variables
 .mysys/env/.generated_secrets
 mysys.tar.bz2
