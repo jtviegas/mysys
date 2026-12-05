@@ -35,6 +35,15 @@ for _ef in "$MYSYS_ENV/.local_variables" "$MYSYS_ENV/.variables" "$MYSYS_ENV/.se
   fi
 done
 [ -f "$MYSYS_ENV/.generated_variables" ] && . "$MYSYS_ENV/.generated_variables"
+# generated secrets (from `mysys apply`): values are age ciphertext; decrypt them
+# here with the local private key so real tokens reach the shell.
+if [ -f "$MYSYS_ENV/.generated_secrets" ]; then
+  if command -v load_generated_secrets >/dev/null 2>&1; then
+    load_generated_secrets "$MYSYS_ENV/.generated_secrets"
+  else
+    . "$MYSYS_ENV/.generated_secrets"
+  fi
+fi
 unset _ef
 
 # --- shared aliases -----------------------------------------------------------

@@ -77,3 +77,28 @@ expand_tilde(){
     echo "$path"
   fi
 }
+
+# --- age secret handling -----------------------------------------------------
+# Identity (private key) used to DECRYPT age secrets at shell-load time.
+export AGE_IDENTITY="${AGE_IDENTITY:-$HOME/.ssh/id_rsa}"
+
+# load_generated_secrets [file]
+# Sources the merged secrets file (values are age ciphertext) then decrypts each
+# `export NAME='age1...'` value in place with $AGE_IDENTITY. Machines that do not
+# hold the matching private key simply keep the (useless) ciphertext exported.
+load_generated_secrets(){
+  local file="${1:-$MYSYS_ENV/.generated_secrets}"
+  [ -f "$file" ] || return 0
+  # shellcheck disable=SC1090
+  . "$file"
+  local line key enc dec
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [[ "$line" =~ ^[[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(age1[^']*)'(.*)$ ]]; then
+      key="${BASH_REMATCH[1]}"; enc="${BASH_REMATCH[2]}"
+      dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)" && [ -n "$dec" ] && {
+        # shellcheck disable=SC1090
+        export "$key=$dec"
+      }
+    fi
+  done < "$file"
+}

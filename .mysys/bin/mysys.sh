@@ -131,6 +131,60 @@ apply(){
   bash "$this_folder/mysys_apply.sh" "$@"
 }
 
+secret_add(){
+  local name="$1"
+  local value="$2"
+  local file="$3"
+  [ -z "$name" ] && err "[secret_add] NAME required" && usage
+  [ -z "$value" ] && err "[secret_add] VALUE required (or -f FILE)" && usage
+
+  # read value from file if -f given
+  if [ "$value" = "-f" ] && [ -n "$4" ]; then
+    if [ ! -f "$4" ]; then
+      err "[secret_add] file not found: $4" && exit 1
+    fi
+    value="$(cat "$4")"
+  fi
+
+  # read public key from age recipients file or default SSH key
+  local recipient="$MYSYS_ROOT/.age_recipients"
+  [ ! -f "$recipient" ] && recipient="$HOME/.ssh/id_rsa.pub"
+  [ ! -f "$recipient" ] && err "[secret_add] no recipient key found (need .age_recipients or id_rsa.pub)" && exit 1
+
+  # encrypt with age
+  local enc
+  enc="$(printf '%s' "$value" | age -R "$recipient" 2>/dev/null)" || {
+    err "[secret_add] age encryption failed" && exit 1
+  }
+
+  # determine target file (use file arg or defaults to profiles/shared/secrets.sh)
+  local target="$file"
+  [ -z "$target" ] && target="$MYSYS_ROOT/profiles/shared/secrets.sh"
+  if [ ! -f "$target" ]; then
+    warn "[secret_add] creating new file: $target"
+    echo "# shared secrets — age-encrypted. Decrypts on each shell via _include." > "$target"
+  fi
+
+  # append/export the encrypted secret
+  echo "export $name='$enc'" >> "$target"
+  info "[secret_add] added $name to $target (encrypted with $recipient)"
+}
+
+secret_decrypt(){
+  local file="${1:-$MYSYS_ENV/.generated_secrets}"
+  [ ! -f "$file" ] && err "[secret_decrypt] file not found: $file" && exit 1
+  # regex pattern as variable to avoid quoting issues
+  local RE_LINE="^[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(age1[^']*)'(.*)$"
+  while IFS= read -r line; do
+    if [[ "$line" =~ $RE_LINE ]]; then
+      local key="${BASH_REMATCH[1]}"; enc="${BASH_REMATCH[2]}"
+      local dec
+      dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)" || dec="[DECRYPTION FAILED]"
+      echo "$key=$dec"
+    fi
+  done < "$file"
+}
+
 doctor(){
   info "[doctor|in]"
   echo "  host:      ${HOSTNAME:-<unknown>}"
@@ -178,6 +232,20 @@ case "$1" in
     ;;
   apply)
     apply "$@"
+    ;;
+  secret)
+    shift
+    case "$1" in
+      add)
+        secret_add "$2" "$3" "$4" "$5"
+        ;;
+      decrypt)
+        secret_decrypt "$2"
+        ;;
+      *)
+        err "[mysys secret] unknown command: $1" && usage
+        ;;
+    esac
     ;;
   doctor)
     doctor
