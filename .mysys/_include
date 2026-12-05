@@ -37,6 +37,7 @@ done
 [ -f "$MYSYS_ENV/.generated_variables" ] && . "$MYSYS_ENV/.generated_variables"
 unset _ef
 
-# --- handy aliases -----------------------------------------------------------
-alias k=kubectl
-alias mysys-apply="mysys_apply.sh"
+# --- shared aliases -----------------------------------------------------------
+# aliases live in lib/aliases.sh so they can be reused/centralised; source it
+# (it only defines aliases, so it is safe to source here and nowhere else).
+[ -f "$MYSYS_BIN/../lib/aliases.sh" ] && . "$MYSYS_BIN/../lib/aliases.sh"
