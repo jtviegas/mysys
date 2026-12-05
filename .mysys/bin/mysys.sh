@@ -163,6 +163,7 @@ secret_add(){
 }
 
 secret_decrypt(){
+  info "[secret_decrypt|in]"
   local file="${1:-$MYSYS_ENV/.generated_secrets}"
   [ ! -f "$file" ] && err "[secret_decrypt] file not found: $file" && exit 1
   # regex pattern as variable to avoid quoting issues
@@ -172,9 +173,10 @@ secret_decrypt(){
       local key="${BASH_REMATCH[1]}"; enc="${BASH_REMATCH[2]}"
       local dec
       dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)" || dec="[DECRYPTION FAILED]"
-      echo "$key=$dec"
+      info "[secret_decrypt] decrypted $key"
     fi
   done < "$file"
+  info "[secret_decrypt|out]"
 }
 
 doctor(){
