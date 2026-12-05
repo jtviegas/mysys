@@ -38,6 +38,7 @@ err(){
 # ---------- CONSTANTS ----------
 export FILE_VARIABLES=${FILE_VARIABLES:-".variables"}
 export FILE_SECRETS=${FILE_SECRETS:-".secrets"}
+export AGE_IDENTITY=${AGE_IDENTITY:-"$HOME/.ssh/id_rsa"}
 # -------------------------------
 if [ ! -f "$env_folder/$FILE_VARIABLES" ]; then
   warn "we DON'T have a $FILE_VARIABLES variables file - creating it"
@@ -164,18 +165,60 @@ secret_add(){
 
 secret_decrypt(){
   info "[secret_decrypt|in]"
-  local file="${1:-$MYSYS_ENV/.generated_secrets}"
-  [ ! -f "$file" ] && err "[secret_decrypt] file not found: $file" && exit 1
-  # regex pattern as variable to avoid quoting issues
-  local RE_LINE="^[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(age1[^']*)'(.*)$"
-  while IFS= read -r line; do
-    if [[ "$line" =~ $RE_LINE ]]; then
-      local key="${BASH_REMATCH[1]}"; enc="${BASH_REMATCH[2]}"
-      local dec
-      dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)" || dec="[DECRYPTION FAILED]"
-      info "[secret_decrypt] decrypted $key"
+  local file="$1"
+  if [ -z "$file" ]; then
+    err "[secret_decrypt] FILE required"
+    usage
+  fi
+  if [ ! -f "$file" ]; then
+    err "[secret_decrypt] file not found: $file"
+    return 1
+  fi
+  if ! command -v age >/dev/null 2>&1; then
+    err "[secret_decrypt] age is not installed"
+    return 1
+  fi
+  if [ ! -f "$AGE_IDENTITY" ]; then
+    err "[secret_decrypt] identity not found: $AGE_IDENTITY"
+    return 1
+  fi
+
+  local line key enc payload start_re
+  start_re="^[[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(.*)$"
+  key=""
+  enc=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ -z "$key" ]; then
+      # Start a single- or multi-line: export NAME='ciphertext
+      if [[ "$line" =~ $start_re ]]; then
+        key="${BASH_REMATCH[1]}"
+        payload="${BASH_REMATCH[2]}"
+      else
+        continue
+      fi
+    else
+      # Continue accumulating the armored age ciphertext exactly as written.
+      payload+=$'\n'"$line"
+    fi
+
+    # A closing single quote at end-of-line terminates the exported value.
+    if [[ "$line" == *"'" ]]; then
+      enc="${payload%\'}"
+      if dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)"; then
+        printf '%s=%s\n' "$key" "$dec"
+      else
+        err "[secret_decrypt] unable to decrypt $key (wrong identity or invalid ciphertext)"
+        key=""; enc=""; payload=""
+        return 1
+      fi
+      key=""; enc=""; payload=""
     fi
   done < "$file"
+
+  if [ -n "$key" ]; then
+    err "[secret_decrypt] unterminated encrypted value for $key in $file"
+    return 1
+  fi
   info "[secret_decrypt|out]"
 }
 
