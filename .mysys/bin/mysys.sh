@@ -136,15 +136,8 @@ secret_add(){
   local value="$2"
   local file="$3"
   [ -z "$name" ] && err "[secret_add] NAME required" && usage
-  [ -z "$value" ] && err "[secret_add] VALUE required (or -f FILE)" && usage
-
-  # read value from file if -f given
-  if [ "$value" = "-f" ] && [ -n "$4" ]; then
-    if [ ! -f "$4" ]; then
-      err "[secret_add] file not found: $4" && exit 1
-    fi
-    value="$(cat "$4")"
-  fi
+  [ -z "$value" ] && err "[secret_add] VALUE required" && usage
+  [ -z "$file" ] && err "[secret_add] FILE required" && usage
 
   # read public key from age recipients file or default SSH key
   local recipient="$MYSYS_ROOT/.age_recipients"
@@ -157,9 +150,8 @@ secret_add(){
     err "[secret_add] age encryption failed" && exit 1
   }
 
-  # determine target file (use file arg or defaults to profiles/shared/secrets.sh)
+  # determine target file
   local target="$file"
-  [ -z "$target" ] && target="$MYSYS_ROOT/profiles/shared/secrets.sh"
   if [ ! -f "$target" ]; then
     warn "[secret_add] creating new file: $target"
     echo "# shared secrets — age-encrypted. Decrypts on each shell via _include." > "$target"
@@ -220,8 +212,8 @@ usage(){
       - apply [role] [--dry-run]      configure this system from the layered profiles
       - doctor                        print environment diagnostics
       - ssh_default_key <EMAIL>       creates a default ssh key if none exists
-      - secret add NAME VALUE [FILE]  encrypt a secret and append to secrets.sh
-      - secret decrypt [FILE]         show decrypted values from .generated_secrets
+      - secret add NAME VALUE FILE    encrypts a secret and appends the result to FILE as 'export NAME=result'
+      - secret decrypt FILE           show decrypted values from FILE (default: .generated_secrets)
 EOM
   exit 1
 }
