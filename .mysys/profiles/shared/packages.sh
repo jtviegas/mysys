@@ -9,4 +9,5 @@ declare -A PACKAGES=(
   ["wget"]="wget"
   ["shellcheck"]="shellcheck"
   ["htop"]="htop"
+  ["age"]="age"
 )
