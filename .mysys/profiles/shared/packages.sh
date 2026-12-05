@@ -10,3 +10,15 @@ declare -A PACKAGES=(
   ["shellcheck"]="shellcheck"
   ["htop"]="htop"
 )
+
+# --- special installers (non-package-manager packages) ---
+# For tools that are installed via a script (e.g. curl | sh) rather than a
+# standard package manager, define them here. The key is the command name,
+# the value is the probe command to test if it's already installed.
+#
+# pi: https://pi.dev  — the Pi coding agent harness
+#   - installed via: curl -fsSL https://pi.dev/install.sh | sh
+#   - probe: `pi --version`
+declare -A SPECIAL_INSTALLERS=(
+  ["pi"]="pi --version"
+)

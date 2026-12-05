@@ -6,5 +6,4 @@
 # interactive shell, unlike env vars which belong in env.sh manifests).
 # Add per-host aliases in the gitignored host/<hostname>/ overlay if needed.
 
-alias k=kubectl
 alias mysys-apply="mysys_apply.sh"

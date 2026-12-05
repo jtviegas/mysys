@@ -2,3 +2,13 @@
 # Format:  <source>|<dest>     creates `ln -sf <source> <dest>`
 # `dest` parent dirs are created as needed. A relative `source` is resolved
 # against the layer directory (so each layer can symlink its own files cleanly).
+
+mkdir -p ~/.claude
+mkdir -p ~/.pi
+
+.mysys/.agents|~/.agents
+~/.agents/AGENTS.md|~/.claude/CLAUDE.md
+~/.agents/skills|~/.claude/skills
+~/.agents/AGENTS.md|~/.pi/agent/AGENTS.md
+~/.agents/skills|~/.pi/agent/skills
+
