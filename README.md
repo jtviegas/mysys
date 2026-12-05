@@ -10,7 +10,7 @@ The rule of the tool is **"clone it, run `apply`, done"**.
 - **The model** is *layered, declarative, idempotent*:
   - two Ubuntu servers → one shared `server` role → identical config;
   - a laptop → `workstation` role → adds desktop/GUI tooling;
-  - anything machine-specific overrides it in the gitignored `host/<hostname>/` layer.
+  - anything machine-specific overrides it in the tracked `host/<hostname>/` layer.
 
 ---
 
@@ -48,7 +48,7 @@ When you run `mysys apply`, the system:
    - `profiles/shared/` - universal settings
    - `profiles/os/<os>/` - OS-specific settings
    - `profiles/role/<role>/` - role-specific settings
-   - `profiles/host/<hostname>/` - per-machine overrides (gitignored)
+   - `profiles/host/<hostname>/` - per-machine overrides (tracked)
 3. **Reconciles** packages, symlinks, scripts, services, and env vars
 
 > In this section, paths like `profiles/shared/` are relative to `~/.mysys/`
@@ -63,17 +63,24 @@ When you run `mysys apply`, the system:
 | `run.list`      | execute setup scripts in order                    |
 | `services.list` | enable systemd units (Linux only)                 |
 | `env.sh`        | export environment variables (merged, last wins)  |
+| `secrets.sh`    | age-encrypted secrets (merged, last wins)          |
 
 Layers merge in order `shared` → `os` → `role` → `host`; later layers override
 earlier ones (last wins).
 
+`mysys apply` decrypts the merged `secrets.sh` values into
+`.mysys/env/.generated_secrets`, using the local age identity. If the SSH key
+has a passphrase, apply prompts once, unlocks a temporary private copy in the
+user's runtime/temp directory, and deletes that copy after decrypting. The
+plaintext generated file is mode `0600`, gitignored, and sourced by the shell
+include. Re-run `mysys apply` after reboot to regenerate it.
+
 ### Host layer
 
-The gitignored `host/<hostname>/` folder can hold any manifest from the table
+The tracked `host/<hostname>/` folder can hold any manifest from the table
 above, plus `role` — a low-precedence *cache* of the resolved role written by
-the first `apply`, not a user override (the real per-host override is the
-gitignored `.roles.local.sh`). A few extra env files (`.local_variables`,
-`.secrets`) are allowed too; see `profiles/README.md` for the full list.
+the first `apply`, not a user override (the real local role override is the
+gitignored `.roles.local.sh`). Store only age-encrypted values in `secrets.sh`.
 
 ---
 
@@ -101,11 +108,11 @@ bootstrap.sh           one-command installer
     shared/            universal config
     os/<os>/           OS-specific (linux/macos/rpi)
     role/<role>/       role-specific (workstation/server)
-    host/<hostname>/   per-machine (gitignored)
+    host/<hostname>/   per-machine (tracked)
   bin/mysys.sh         CLI entrypoint
   bin/mysys_apply.sh   apply orchestrator
   bin/mysys_tools_*.sh OS setup scripts
-  env/                 per-host config (gitignored)
+  env/                 generated env files (gitignored)
 ```
 
 ---
