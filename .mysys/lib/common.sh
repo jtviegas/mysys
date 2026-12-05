@@ -65,3 +65,15 @@ detect_os(){
     echo "unknown"
   fi
 }
+
+# --- path utilities ---------------------------------------------------------
+# expand_tilde <path>    expands leading ~ to $HOME, if present
+expand_tilde(){
+  local path="$1"
+  # If path starts with ~, expand it to $HOME
+  if [[ "$path" == ~* ]]; then
+    echo "${path/#\~/$HOME}"
+  else
+    echo "$path"
+  fi
+}

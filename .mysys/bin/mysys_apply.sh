@@ -170,10 +170,16 @@ reconcile_symlinks(){
       # if there was no `|` (so dst is empty), the line is malformed -> ignore it.
       [ -z "$dst" ] && continue
 
+      # expand `~` to `$HOME` in both src and dst (for user home relative paths)
+      src="$(expand_tilde "$src")"; dst="$(expand_tilde "$dst")"
+
       # resolve src against the layer dir when it is NOT an absolute path
       # (doesn't start with `/`). So `myfile.conf|~/.config/x.conf` becomes
       # `<layer>/myfile.conf`. Absolute src paths pass straight through unchanged.
-      case "$src" in /*) : ;; *) src="$layer/$src" ;; esac
+      # Special case: if src starts with `.mysys/`, it's relative to `$MYSYS_ROOT`
+      # (the repo checkout), not the layer dir. So `.mysys/.agents` resolves to
+      # `$MYSYS_ROOT/.agents`, not `<layer>/.mysys/.agents`.
+      case "$src" in /*) : ;; .mysys/*) src="$MYSYS_ROOT/${src#.mysys/}" ;; *) src="$layer/$src" ;; esac
 
       # log the link we are about to enforce, for transparency in the output.
       info "[reconcile_symlinks] link $dst -> $src"
