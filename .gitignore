@@ -3,4 +3,5 @@
 .DS_Store
 .variables
 env/.generated_variables
+env/.generated_secrets
 mysys.tar.bz2
