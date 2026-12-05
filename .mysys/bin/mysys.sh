@@ -145,9 +145,10 @@ secret_add(){
   [ ! -f "$recipient" ] && recipient="$HOME/.ssh/id_rsa.pub"
   [ ! -f "$recipient" ] && err "[secret_add] no recipient key found (need .age_recipients or id_rsa.pub)" && exit 1
 
-  # encrypt with age
+  # Request ASCII armor: age's default binary output cannot safely be stored in
+  # a Bash variable (command substitution can discard NUL bytes and corrupt it).
   local enc
-  enc="$(printf '%s' "$value" | age -R "$recipient" 2>/dev/null)" || {
+  enc="$(printf '%s' "$value" | age --armor -R "$recipient" 2>/dev/null)" || {
     err "[secret_add] age encryption failed" && exit 1
   }
 
@@ -155,12 +156,16 @@ secret_add(){
   local target="$file"
   if [ ! -f "$target" ]; then
     warn "[secret_add] creating new file: $target"
-    echo "# shared secrets — age-encrypted. Decrypts on each shell via _include." > "$target"
+    printf '%s\n' "# profile secrets — age-armored ciphertext only" > "$target"
   fi
 
-  # append/export the encrypted secret
-  echo "export $name='$enc'" >> "$target"
-  info "[secret_add] added $name to $target (encrypted with $recipient)"
+  # append the complete multiline armor as one single-quoted shell value.
+  {
+    printf "export %s='" "$name"
+    printf '%s' "$enc"
+    printf "'\\n"
+  } >> "$target"
+  info "[secret_add] added $name to $target (age-armored for $recipient)"
 }
 
 secret_decrypt(){

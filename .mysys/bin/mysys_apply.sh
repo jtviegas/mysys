@@ -400,7 +400,7 @@ reconcile_secrets(){
     # Make one temporary, unlocked copy of the SSH identity in the user's
     # private runtime/temp directory. This prompts for the key passphrase once,
     # then lets age decrypt every profile secret without repeated prompts.
-    local runtime identity_dir identity_tmp identity_for_age first_line dec
+    local runtime identity_dir identity_tmp identity_for_age dec
     declare -A D
     if [ "${#S[@]}" -gt 0 ]; then
       if ! command -v age >/dev/null 2>&1; then
@@ -434,23 +434,20 @@ reconcile_secrets(){
         return 1
       fi
 
-      first_line="$(head -n 1 "$identity_tmp")"
-      case "$first_line" in
-        AGE-SECRET-KEY-*)
-          # Native age identity files are already usable as-is.
-          ;;
-        *)
-          # SSH identities are copied first, so ssh-keygen never changes the
-          # user's original key. Blank passphrase applies only to this temp copy.
-          if ! ssh-keygen -y -P '' -f "$identity_tmp" >/dev/null 2>&1; then
-            if ! ssh-keygen -p -f "$identity_tmp" -N ''; then
-              rm -rf "$identity_dir"
-              err "[reconcile_secrets] could not unlock SSH identity"
-              return 1
-            fi
+      if grep -q '^AGE-SECRET-KEY-' "$identity_tmp"; then
+        # Native age identity files are already usable as-is.
+        :
+      else
+        # SSH identities are copied first, so ssh-keygen never changes the
+        # user's original key. Blank passphrase applies only to this temp copy.
+        if ! ssh-keygen -y -P '' -f "$identity_tmp" >/dev/null 2>&1; then
+          if ! ssh-keygen -p -f "$identity_tmp" -N ''; then
+            rm -rf "$identity_dir"
+            err "[reconcile_secrets] could not unlock SSH identity"
+            return 1
           fi
-          ;;
-      esac
+        fi
+      fi
       identity_for_age="$identity_tmp"
 
       for kk in $(printf '%s\n' "${!S[@]}" | sort); do
