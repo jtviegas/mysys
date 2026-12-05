@@ -6,11 +6,11 @@ frictionlessly and maintained in the simplest possible way.
 
 The rule of the tool is **"clone it, run `apply`, done"**.
 
-- **What is a system?** server session / workstation / Pi, each detected by OS + role.
+- **What is a system?** server / workstation / Pi, each detected by OS + role.
 - **The model** is *layered, declarative, idempotent*:
   - two Ubuntu servers → one shared `server` role → identical config;
   - a laptop → `workstation` role → adds desktop/GUI tooling;
-  - anything machine-specific lives in its own gitignored `host/<hostname>/` overlay.
+  - anything machine-specific overrides it in the gitignored `host/<hostname>/` layer.
 
 ---
 
@@ -43,13 +43,16 @@ mysys.sh apply            # apply configuration
 
 When you run `mysys apply`, the system:
 
-1. **Auto-detects** your OS (linux/macos/rpi) and role (workstation/server)
+1. **Detects** your OS (linux/macos/rpi) and **resolves** your role (workstation/server)
 2. **Merges** layered configs from:
    - `profiles/shared/` - universal settings
    - `profiles/os/<os>/` - OS-specific settings
    - `profiles/role/<role>/` - role-specific settings
    - `profiles/host/<hostname>/` - per-machine overrides (gitignored)
 3. **Reconciles** packages, symlinks, scripts, services, and env vars
+
+> In this section, paths like `profiles/shared/` are relative to `~/.mysys/`
+> (`~/.mysys` → `~/mysys-src/.mysys`).
 
 ### Manifest types
 
@@ -61,15 +64,16 @@ When you run `mysys apply`, the system:
 | `services.list` | enable systemd units (Linux only)                 |
 | `env.sh`        | export environment variables (merged, last wins)  |
 
+Layers merge in order `shared` → `os` → `role` → `host`; later layers override
+earlier ones (last wins).
+
 ### Host layer
 
-The `host/<hostname>/` folder is gitignored and can contain:
-- `role` - override the auto-detected role
-- `env.sh` - host-specific env vars
-- `packages.sh` - host-specific packages
-- `symlinks.list` - host-specific symlinks
-- `run.list` - host-specific scripts
-- `services.list` - host-specific systemd units
+The gitignored `host/<hostname>/` folder can hold any manifest from the table
+above, plus `role` — a low-precedence *cache* of the resolved role written by
+the first `apply`, not a user override (the real per-host override is the
+gitignored `.roles.local.sh`). A few extra env files (`.local_variables`,
+`.secrets`) are allowed too; see `profiles/README.md` for the full list.
 
 ---
 
@@ -81,7 +85,7 @@ mysys.sh { command }
   update              git pull (or release-tarball fallback)
   apply [role]        configure this system (with --dry-run to preview)
   doctor              environment diagnostics
-  ssh_default_key     create a default ssh key
+  ssh_default_key <EMAIL>   create a default ssh key if none exists
 ```
 
 ---
@@ -113,7 +117,7 @@ bootstrap.sh           one-command installer
 Both get the same config by sharing `role=server`:
 
 ```bash
-# Edit profiles/roles.sh to add both hostnames
+# Edit ~/.mysys/profiles/roles.sh to add both hostnames
 declare -A ROLES_BY_HOST=(
   ["server-1"]="server"
   ["server-2"]="server"
@@ -139,7 +143,7 @@ mysys.sh apply
 
 ## Notes
 
-- **Environment files** `.variables`, `.secrets` in `~/.mysys/env/` are gitignored
-- **Host overlays** in `profiles/host/<hostname>/` are gitignored
+- **Environment files** `.variables`, `.secrets`, `.local_variables` in `~/.mysys/env/` are gitignored
+- **Host overlays** in `~/.mysys/profiles/host/<hostname>/` are gitignored
 - **No secrets** in the repo by design
 - **License**: Public domain (Unlicense)
