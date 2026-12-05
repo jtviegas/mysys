@@ -92,13 +92,16 @@ load_generated_secrets(){
   # shellcheck disable=SC1090
   . "$file"
   local line key enc dec
+  # regex pattern for export statements with age ciphertext
+  local re="^[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(age1[^']*)'"
   while IFS= read -r line || [ -n "$line" ]; do
-    if [[ "$line" =~ ^[[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(age1[^']*)'(.*)$ ]]; then
+    if [[ "$line" =~ $re ]]; then
       key="${BASH_REMATCH[1]}"; enc="${BASH_REMATCH[2]}"
-      dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)" && [ -n "$dec" ] && {
+      dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)"
+      if [ -n "$dec" ]; then
         # shellcheck disable=SC1090
         export "$key=$dec"
-      }
+      fi
     fi
   done < "$file"
 }
