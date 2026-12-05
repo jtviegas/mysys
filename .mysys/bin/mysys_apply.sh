@@ -246,7 +246,10 @@ reconcile_run(){
 
       # run.list paths are repo-relative (e.g. `.mysys/bin/mysys_tools_linux.sh`),
       # so resolve them against MYSYS_ROOT to get an absolute, runnable script.
-      abspath="$MYSYS_ROOT/$script"
+      # Special case: if path starts with `.mysys/`, strip it since $MYSYS_ROOT
+      # already points to `$MYSYS_ROOT/.mysys`. So `.mysys/bin/x.sh` becomes
+      # `$MYSYS_ROOT/bin/x.sh`, not `$MYSYS_ROOT/.mysys/bin/x.sh`.
+      case "$script" in .mysys/*) abspath="$MYSYS_ROOT/${script#.mysys/}" ;; *) abspath="$MYSYS_ROOT/$script" ;; esac
 
       # guard: if the resolved file does not exist (typo in manifest, or the
       # script was renamed/removed), log a warning and skip it rather than let
