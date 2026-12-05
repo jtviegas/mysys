@@ -231,7 +231,7 @@ case "$1" in
     shift
     case "$1" in
       add)
-        secret_add "$2" "$3" "$4" "$5"
+        secret_add "$@"
         ;;
       decrypt)
         secret_decrypt "$2"
