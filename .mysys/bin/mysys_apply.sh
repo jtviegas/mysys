@@ -353,29 +353,48 @@ reconcile_secrets(){
   # entry log line, matching the in/out convention
   info "[reconcile_secrets|in]"
 
-  # mirror of reconcile_env, but for age-encrypted secret values. Each layer's
-  # `secrets.sh` holds `export NAME='age1...'` lines where the value is a public-key
-  # ciphertext (opaque to merging here); the shell include decrypts them at load
-  # time with the private key. Values are merged last-wins like env vars.
-  local layer line k v gen
+  # Each layer's secrets.sh contains shell-style assignments with age-armored
+  # ciphertext inside single quotes. Armor is multiline, so collect the entire
+  # quoted value before merging it; later layers replace earlier values by name.
+  local layer line key payload value gen start_re
   gen="$MYSYS_ROOT/env/.generated_secrets"
   declare -A S
+  start_re="^[[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(.*)$"
 
   for layer in "$@"; do
     [ -f "$layer/secrets.sh" ] || continue
+    key=""
+    payload=""
     while IFS= read -r line || [ -n "$line" ]; do
-      if [[ "$line" =~ ^[[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
-        k="${BASH_REMATCH[1]}"; v="${BASH_REMATCH[2]}"
-        S["$k"]="$v"
+      if [ -z "$key" ]; then
+        # Start of an export assignment; ignore comments and unrelated lines.
+        [[ "$line" =~ $start_re ]] || continue
+        key="${BASH_REMATCH[1]}"
+        payload="${BASH_REMATCH[2]}"
+      else
+        # Preserve line breaks in the armored ciphertext.
+        payload+=$'\n'"$line"
+      fi
+
+      # A trailing quote marks the end of this ciphertext value.
+      if [[ "$line" == *"'" ]]; then
+        value="${payload%\'}"
+        S["$key"]="$value"
+        key=""
+        payload=""
       fi
     done < "$layer/secrets.sh"
+
+    if [ -n "$key" ]; then
+      warn "[reconcile_secrets] unterminated ciphertext for $key in $layer/secrets.sh"
+    fi
   done
 
   if [ "$DRY_RUN" -eq 1 ]; then
     info "[dry-run] would write $gen"
     local kk
     for kk in $(printf '%s\n' "${!S[@]}" | sort); do
-      info "[dry-run]   export $kk=ENC"
+      info "[dry-run]   export $kk=<encrypted>"
     done
   else
     {
@@ -383,7 +402,9 @@ reconcile_secrets(){
       echo "# merged from: profiles/{shared,os/<$OS>,role/<$ROLE>,host/<$HOST> }/secrets.sh (age-encrypted values)"
       local kk
       for kk in $(printf '%s\n' "${!S[@]}" | sort); do
-        echo "export $kk=${S[$kk]}"
+        printf "export %s='" "$kk"
+        printf '%s' "${S[$kk]}"
+        printf "'\\n"
       done
     } > "$gen"
     info "[reconcile_secrets|out] wrote $gen"

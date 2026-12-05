@@ -89,19 +89,36 @@ export AGE_IDENTITY="${AGE_IDENTITY:-$HOME/.ssh/id_rsa}"
 load_generated_secrets(){
   local file="${1:-$MYSYS_ENV/.generated_secrets}"
   [ -f "$file" ] || return 0
-  # shellcheck disable=SC1090
-  . "$file"
-  local line key enc dec
-  # regex pattern for export statements with age ciphertext
-  local re="^[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(age1[^']*)'"
+  local line key payload enc dec start_re
+  start_re="^[[:space:]]*export[[:space:]]+([A-Za-z_][A-Za-z0-9_]*)='(.*)$"
+  key=""
+  payload=""
+
+  # Parse complete quoted values rather than sourcing ciphertext as shell code.
+  # This supports age's multiline armor format and avoids evaluating file content.
   while IFS= read -r line || [ -n "$line" ]; do
-    if [[ "$line" =~ $re ]]; then
-      key="${BASH_REMATCH[1]}"; enc="${BASH_REMATCH[2]}"
-      dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)"
-      if [ -n "$dec" ]; then
-        # shellcheck disable=SC1090
+    if [ -z "$key" ]; then
+      [[ "$line" =~ $start_re ]] || continue
+      key="${BASH_REMATCH[1]}"
+      payload="${BASH_REMATCH[2]}"
+    else
+      payload+=$'\n'"$line"
+    fi
+
+    if [[ "$line" == *"'" ]]; then
+      enc="${payload%\'}"
+      if dec="$(printf '%s' "$enc" | age -d -i "$AGE_IDENTITY" 2>/dev/null)"; then
         export "$key=$dec"
+      else
+        warn "[load_generated_secrets] could not decrypt $key with $AGE_IDENTITY"
       fi
+      key=""
+      payload=""
     fi
   done < "$file"
+
+  if [ -n "$key" ]; then
+    warn "[load_generated_secrets] unterminated encrypted value for $key in $file"
+    return 1
+  fi
 }
