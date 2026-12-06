@@ -4,6 +4,7 @@
 # against the layer directory (so each layer can symlink its own files cleanly).
 
 ~/.mysys/.agents/AGENTS.md|~/.agents/CLAUDE.md
+~/.mysys/.agents/AGENTS.md|~/.agents/AGENTS.md
 ~/.mysys/.agents/skills/coder|~/.agents/skills/coder
 ~/.mysys/.agents/skills/ebook-polisher|~/.agents/skills/ebook-polisher
 ~/.mysys/.agents/skills/find-skills|~/.agents/skills/find-skills
