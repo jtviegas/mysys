@@ -103,32 +103,29 @@ YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IHNzaC1yc2Egem5hQTJBClNERmdGN1NM
    ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
    ```
 
-2. **Encrypt your first secret** using the age CLI:
+2. **Encrypt and add your secret** using `mysys secret add`:
    ```bash
-   # Install age if needed (mysys will do this automatically)
-   curl https://age-encrypt.org/install.sh | sh
-   
-   # Encrypt a value with your public SSH key
-   echo 'your-secret-value' | age -r ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAB... your_public_key_comment
+   # The secret will be added to your host's secrets.sh file
+   mysys secret add MY_SECRET "my-secret-value" ~/.mysys/profiles/host/jtv/secrets.sh
    ```
 
-3. **Add the encrypted value** to `profiles/host/<hostname>/secrets.sh`:
-   ```bash
-   export MY_SECRET_KEY='-----BEGIN AGE ENCRYPTED FILE-----
-   [paste encrypted output here]
-   -----END AGE ENCRYPTED FILE-----'
-   ```
-
-4. **Apply the configuration**:
+3. **Apply the configuration**:
    ```bash
    mysys apply
    ```
 
 ### Working with existing secrets
 
-- To **add a new secret**: Encrypt it with your public key and add to your host's `secrets.sh`
-- To **rotate a secret**: Decrypt using current identity, update, re-encrypt
+- To **add a new secret**: Use `mysys secret add NAME VALUE FILE`
+- To **rotate a secret**: Decrypt using `mysys secret decrypt FILE`, update, re-encrypt
 - To **troubleshoot**: Run `mysys apply --dry-run` to preview what would be decrypted
+
+### Examples
+
+**Encrypt a new secret:**
+```bash
+mysys secret add OPENAI_API_KEY "sk-proj-..." ~/.mysys/profiles/host/jtv/secrets.sh
+```
 
 ### Security notes
 
@@ -156,16 +153,10 @@ mysys.sh { command }
   apply [role]        configure this system (with --dry-run to preview)
   doctor              environment diagnostics
   ssh_default_key <EMAIL>   create a default ssh key if none exists
+  secret add NAME VALUE FILE
+                      encrypt and append a secret to FILE
+  secret decrypt FILE show decrypted values from FILE (default: .generated_secrets)
 ```
-
-### Adding secrets to your configuration
-
-1. Generate an SSH key if you don't have one: `ssh-keygen -t rsa -b 4096`
-2. Encrypt your secret with your public SSH key:
-   ```bash
-   echo 'your-secret' | age -r ssh-rsa AAAAB3...your_public_key
-   ```
-3. Add the encrypted output to `~/.mysys/profiles/host/<hostname>/secrets.sh`
 
 ---
 
@@ -222,24 +213,16 @@ mysys.sh apply
 
 ### Adding API keys and secrets
 
-For a laptop that needs OpenAI API access:
+Using the `mysys secret add` helper:
 
 ```bash
-# Encrypt your API key with your SSH public key
-echo 'sk-proj-...' | age -r ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7... > /tmp/encrypted_key
-
-# Add to your host's secrets.sh
-cat >> ~/.mysys/profiles/host/jtv/secrets.sh <<EOF
-export OPENAI_API_KEY='-----BEGIN AGE ENCRYPTED FILE-----
-[encrypted output from command above]
------END AGE ENCRYPTED FILE-----'
-EOF
+# Encrypt and add your OpenAI API key
+mysys secret add OPENAI_API_KEY "sk-proj-..." ~/.mysys/profiles/host/jtv/secrets.sh
 
 # Apply to decrypt and load the secret
 mysys.sh apply
 
 # The secret is now available in your shell environment
-# Source your shell include to load it
 . ~/.mysys/_include
 echo $OPENAI_API_KEY
 ```
