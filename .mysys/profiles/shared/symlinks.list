@@ -3,9 +3,21 @@
 # `dest` parent dirs are created as needed. A relative `source` is resolved
 # against the layer directory (so each layer can symlink its own files cleanly).
 
-.mysys/.agents|~/.agents
-~/.agents/AGENTS.md|~/.claude/CLAUDE.md
-~/.agents/skills|~/.claude/skills
-~/.agents/AGENTS.md|~/.pi/agent/AGENTS.md
-~/.agents/skills|~/.pi/agent/skills
+~/.mysys/.agents/skills/coder|~/.agents/skills/coder
+~/.mysys/.agents/AGENTS.md|~/.agents/CLAUDE.md
+~/.mysys/.agents/skills/coder|~/.agents/skills/coder
+~/.mysys/.agents/skills/ebook-polisher|~/.agents/skills/ebook-polisher
+~/.mysys/.agents/skills/find-skills|~/.agents/skills/find-skills
+~/.mysys/.agents/skills/hf-cli|~/.agents/skills/hf-cli
 
+~/.agents/AGENTS.md|~/.claude/CLAUDE.md
+~/.agents/skills/coder|~/.claude/skills/coder
+~/.agents/skills/ebook-polisher|~/.claude/skills//ebook-polisher
+~/.agents/skills/find-skills|~/.claude/skills/find-skills
+~/.agents/skills/hf-cli|~/.claude/skills/hf-cli
+
+~/.agents/AGENTS.md|~/.pi/agent/AGENTS.md
+~/.agents/skills/coder|~/.pi/agent/skills/coder
+~/.agents/skills/ebook-polisher|~/.pi/agent/skills/ebook-polisher
+~/.agents/skills/find-skills|~/.pi/agent/skills/find-skills
+~/.agents/skills/hf-cli|~/.pi/agent/skills/hf-cli
