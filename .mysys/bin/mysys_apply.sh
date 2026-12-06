@@ -441,12 +441,34 @@ reconcile_secrets(){
         # SSH identities are copied first, so ssh-keygen never changes the
         # user's original key. Blank passphrase applies only to this temp copy.
         if ! ssh-keygen -y -P '' -f "$identity_tmp" >/dev/null 2>&1; then
-          info "[reconcile_secrets] enter the current passphrase for SSH identity $AGE_IDENTITY at the next prompt (ssh-keygen may label it 'old passphrase')"
-          if ! ssh-keygen -p -f "$identity_tmp" -N ''; then
+          local askpass_script
+          askpass_script="$identity_dir/askpass"
+          cat > "$askpass_script" <<'ASKPASS'
+#!/usr/bin/env bash
+printf '%s' "${MYSYS_ASKPASS_PROMPT:?}" >&3 || exit 1
+IFS= read -r -s pass <&3 || exit 1
+printf '\n' >&3
+printf '%s\n' "$pass"
+unset pass
+ASKPASS
+          chmod 0700 "$askpass_script"
+
+          # Force OpenSSH to use this helper even though apply has a TTY, so it
+          # shows our wording instead of its generic "Enter old passphrase".
+          if ! exec 3<>/dev/tty 2>/dev/null; then
+            rm -rf "$identity_dir"
+            err "[reconcile_secrets] unlocking the SSH identity requires a terminal"
+            return 1
+          fi
+          if ! MYSYS_ASKPASS_PROMPT="Enter the current passphrase for SSH identity $AGE_IDENTITY: " \
+              SSH_ASKPASS="$askpass_script" SSH_ASKPASS_REQUIRE=force DISPLAY="${DISPLAY:-:mysys}" \
+              ssh-keygen -p -f "$identity_tmp" -N ''; then
+            exec 3>&-
             rm -rf "$identity_dir"
             err "[reconcile_secrets] could not unlock SSH identity"
             return 1
           fi
+          exec 3>&-
         fi
       fi
       identity_for_age="$identity_tmp"
