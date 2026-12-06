@@ -3,7 +3,6 @@
 # `dest` parent dirs are created as needed. A relative `source` is resolved
 # against the layer directory (so each layer can symlink its own files cleanly).
 
-~/.mysys/.agents/skills/coder|~/.agents/skills/coder
 ~/.mysys/.agents/AGENTS.md|~/.agents/CLAUDE.md
 ~/.mysys/.agents/skills/coder|~/.agents/skills/coder
 ~/.mysys/.agents/skills/ebook-polisher|~/.agents/skills/ebook-polisher
