@@ -45,6 +45,10 @@ url_if_missing(){
 apt_if_missing "sox" "sox"
 apt_if_missing "gcc" "gcc"
 apt_if_missing "xclip" "xclip"
+
+# sox format plugins for additional audio format support
+info "[mysys_tools_linux] installing libsox-fmt-all for additional audio formats"
+sudo apt-get install -y libsox-fmt-all || warn "[mysys_tools_linux] libsox-fmt-all install failed"
 url_if_missing "uv" "uv" "https://astral.sh/uv/install.sh"
 url_if_missing "hf" "hf" "https://hf.co/cli/install.sh"
 url_if_missing "pi" "pi" "https://pi.dev/install.sh"
