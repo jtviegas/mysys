@@ -441,6 +441,7 @@ reconcile_secrets(){
         # SSH identities are copied first, so ssh-keygen never changes the
         # user's original key. Blank passphrase applies only to this temp copy.
         if ! ssh-keygen -y -P '' -f "$identity_tmp" >/dev/null 2>&1; then
+          info "[reconcile_secrets] enter the current passphrase for SSH identity $AGE_IDENTITY at the next prompt (ssh-keygen may label it 'old passphrase')"
           if ! ssh-keygen -p -f "$identity_tmp" -N ''; then
             rm -rf "$identity_dir"
             err "[reconcile_secrets] could not unlock SSH identity"
