@@ -42,6 +42,7 @@ url_if_missing(){
   curl -LsSf "$url" | bash || warn "[mysys_tools_linux] install failed: $name"
 }
 
+apt_if_missing "sox" "sox"
 apt_if_missing "gcc" "gcc"
 apt_if_missing "xclip" "xclip"
 url_if_missing "uv" "uv" "https://astral.sh/uv/install.sh"
