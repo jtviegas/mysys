@@ -15,6 +15,3 @@ export POETRY_NO_INTERACTION=1
 export POETRY_VIRTUALENVS_IN_PROJECT=true
 export POETRY_VIRTUALENVS_CREATE=true
 export POETRY_CACHE_DIR=/tmp/poetry_cache
-
-# common tool paths (customise per host in host/<hostname>/env.sh if needed)
-export SYS_REQS_LINUX="bzip2 tar"
